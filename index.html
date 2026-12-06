@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Annex 1: GMP Sterile Facility Inspector (Multi-Room 3D)</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="blocker">
+    <div id="instructions">
+      <h1>ANNEX 1: GMP AUDITOR 3D</h1>
+      <p>Multi-Room PIC/S Annex 1 (2022) Sterile Facility Inspection Simulator</p>
+      <div class="controls-box">
+        <span><b>W A S D</b> Move</span>
+        <span><b>MOUSE</b> Look</span>
+        <span><b>E</b> Open / Close Airlock Doors</span>
+        <span><b>CLICK</b> Inspect Prop / Gauge</span>
+        <span><b>F</b> Smoke Wand</span>
+        <span><b>TAB</b> Exit Report & Export</span>
+      </div>
+      <button id="startBtn">ENTER STERILE FACILITY</button>
+    </div>
+  </div>
+
+  <!-- Top HUD -->
+  <div id="hud">
+    <div class="hud-pill">Room: <span id="zoneLabel">Zone 1: QA War Room & Vault</span></div>
+    <div class="hud-pill">Findings Cited: <span id="scoreCount">0 / 14</span></div>
+    <div class="hud-pill">Smoke Wand [F]: <span id="smokeStatus">OFF</span></div>
+  </div>
+
+  <!-- Crosshair & Prompt -->
+  <div id="crosshair">+</div>
+  <div id="hoverPrompt" class="hidden">Click to Inspect</div>
+
+  <!-- Inspector Tablet Modal -->
+  <div id="tabletModal" class="modal hidden">
+    <div class="tablet-card">
+      <div class="tablet-header">
+        <span id="findingSection" class="badge">Section</span>
+        <span id="fdaTag" class="badge fda">FDA Overlap</span>
+      </div>
+      <h2 id="findingTitle">Equipment Observation</h2>
+      <p id="findingClue" class="clue-text"></p>
+      <div class="severity-prompt">Classify this deficiency per PIC/S GMP Inspection rules:</div>
+      <div class="btn-row">
+        <button class="sev-btn critical" data-sev="Critical">CRITICAL</button>
+        <button class="sev-btn major" data-sev="Major">MAJOR</button>
+        <button class="sev-btn other" data-sev="Other">OTHER</button>
+      </div>
+      <div id="feedbackBox" class="feedback hidden"></div>
+      <button id="closeTabletBtn" class="close-btn">Resume Inspection</button>
+    </div>
+  </div>
+
+  <!-- Final Scorecard & Download Modal -->
+  <div id="summaryModal" class="modal hidden">
+    <div class="tablet-card">
+      <h2>PIC/S Annex 1 Inspection Exit Report</h2>
+      <div id="summaryStats"></div>
+      <h3>Missed Inspector Priority Findings:</h3>
+      <ul id="missedList"></ul>
+      <div class="export-row">
+        <button id="downloadReportBtn" class="export-btn">Download Official Audit Report (.HTML / Print PDF)</button>
+        <button id="downloadJsonBtn" class="export-btn secondary">Export JSON Log</button>
+      </div>
+      <div class="btn-row-2">
+        <button id="resumeFromSummaryBtn" class="close-btn secondary">Continue Inspecting</button>
+        <button onclick="location.reload()" class="close-btn">New Audit Shift</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>

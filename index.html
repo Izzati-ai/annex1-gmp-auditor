@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Annex 1: GMP Sterile Facility Inspector (Multi-Room 3D)</title>
+  <title>Annex 1: GMP Sterile Facility Inspector (Multi-Room 3D + Audio)</title>
   <link rel="stylesheet" href="style.css" />
   <script type="importmap">
     {
@@ -25,6 +25,7 @@
         <span><b>E</b> Open / Close Airlock Doors</span>
         <span><b>CLICK</b> Inspect Prop / Gauge</span>
         <span><b>F</b> Smoke Wand</span>
+        <span><b>M</b> Mute / Unmute Audio</span>
         <span><b>TAB</b> Exit Report & Export</span>
       </div>
       <button id="startBtn">ENTER STERILE FACILITY</button>
@@ -35,7 +36,8 @@
   <div id="hud">
     <div class="hud-pill">Room: <span id="zoneLabel">Zone 1: QA War Room & Vault</span></div>
     <div class="hud-pill">Findings Cited: <span id="scoreCount">0 / 14</span></div>
-    <div class="hud-pill">Smoke Wand [F]: <span id="smokeStatus">OFF</span></div>
+    <div class="hud-pill">Smoke [F]: <span id="smokeStatus">OFF</span></div>
+    <div class="hud-pill">Audio [M]: <span id="audioStatus">ON</span></div>
   </div>
 
   <!-- Crosshair & Prompt -->

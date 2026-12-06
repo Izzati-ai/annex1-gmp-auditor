@@ -1,6 +1,180 @@
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 
+// --- 0. PROCEDURAL WEB AUDIO ENGINE (ZERO EXTERNAL AUDIO FILES NEEDED) ---
+class CleanroomAudioEngine {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+    this.hvacGain = null;
+    this.stepTimer = 0;
+  }
+
+  init() {
+    if (this.ctx) {
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      return;
+    }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    this.ctx = new AudioCtx();
+    this.startHVACAmbience();
+  }
+
+  toggleMute() {
+    this.muted = !this.muted;
+    if (this.hvacGain && this.ctx) {
+      this.hvacGain.gain.setTargetAtTime(this.muted ? 0 : 0.045, this.ctx.currentTime, 0.1);
+    }
+    return !this.muted;
+  }
+
+  // Continuous HEPA Laminar Airflow Hum
+  startHVACAmbience() {
+    const bufferSize = this.ctx.sampleRate * 2;
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buffer;
+    noise.loop = true;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 180; // Deep cleanroom air handling rumble
+
+    this.hvacGain = this.ctx.createGain();
+    this.hvacGain.gain.value = this.muted ? 0 : 0.045;
+
+    noise.connect(filter);
+    filter.connect(this.hvacGain);
+    this.hvacGain.connect(this.ctx.destination);
+    noise.start();
+  }
+
+  // Pneumatic Airlock Sliding Door Sound
+  playDoorSound(opening) {
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+
+    // Pneumatic hiss
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(opening ? 140 : 210, now);
+    osc.frequency.exponentialRampToValueAtTime(opening ? 240 : 110, now + 0.35);
+
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.38);
+  }
+
+  // Smoke Wand Pressurized Mist Hiss
+  playSmokeToggle(active) {
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(active ? 520 : 340, now);
+    osc.frequency.exponentialRampToValueAtTime(active ? 880 : 180, now + 0.16);
+    gain.gain.setValueAtTime(0.06, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.16);
+  }
+
+  // Inspector Tablet Open Beep
+  playTabletOpen() {
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(660, now);
+    osc.frequency.setValueAtTime(880, now + 0.07);
+    gain.gain.setValueAtTime(0.07, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.18);
+  }
+
+  // Classification Feedback Chime / Buzz
+  playResult(isCorrect) {
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    if (isCorrect) {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(523.25, now);      // C5
+      osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+      osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.38);
+    } else {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(165, now);
+      osc.frequency.linearRampToValueAtTime(120, now + 0.3);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.32);
+    }
+  }
+
+  // Cleanroom Boot Footsteps
+  playFootstep() {
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(115, now);
+    osc.frequency.exponentialRampToValueAtTime(45, now + 0.08);
+    gain.gain.setValueAtTime(0.05, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.08);
+  }
+
+  // Low-Pressure Magnehelic Alarm Pulse when near 6 Pa gauge
+  playAlarmPulse() {
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(980, now);
+    gain.gain.setValueAtTime(0.025, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.12);
+  }
+}
+
+const sfx = new CleanroomAudioEngine();
+
 // --- 1. PIC/S ANNEX 1 (2022) DEFICIENCY DATABASE (ALL 9 SECTIONS + 7 PRIORITY) ---
 const FINDINGS = [
   // ZONE 1: QA WAR ROOM & VAULT (z: 10 to 20)
@@ -220,7 +394,7 @@ scene.background = new THREE.Color(0xcbd5e1);
 scene.fog = new THREE.Fog(0xcbd5e1, 16, 48);
 
 const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 100);
-camera.position.set(0, 1.7, 17.5); // Start in Zone 1: QA War Room
+camera.position.set(0, 1.7, 17.5);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -235,7 +409,6 @@ dirLight.castShadow = true;
 scene.add(dirLight);
 
 // --- 3. MULTI-ROOM CLEANROOM ARCHITECTURE & SLIDING AIRLOCK DOORS ---
-// Facility spans X: [-12, 12], Z: [-26, 20] (Total 24m x 46m)
 const floor = new THREE.Mesh(
   new THREE.BoxGeometry(24, 0.2, 46),
   new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.3 })
@@ -253,7 +426,7 @@ const glassWallMat = new THREE.MeshPhysicalMaterial({
   color: 0x7dd3fc, transparent: true, opacity: 0.35, roughness: 0.1
 });
 
-const wallColliders = []; // { minX, maxX, minZ, maxZ }
+const wallColliders = [];
 function addWall(w, h, d, x, y, z, mat = wallMat, solid = true) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   mesh.position.set(x, y, z);
@@ -269,25 +442,22 @@ function addWall(w, h, d, x, y, z, mat = wallMat, solid = true) {
   return mesh;
 }
 
-// Perimeter Walls
-addWall(24, 4.4, 0.4, 0, 2.2, 20);   // South (QA War Room back)
-addWall(24, 4.4, 0.4, 0, 2.2, -26);  // North (QC Isolator Lab back)
-addWall(0.4, 4.4, 46, -12, 2.2, -3); // West
-addWall(0.4, 4.4, 46, 12, 2.2, -3);  // East
+addWall(24, 4.4, 0.4, 0, 2.2, 20);
+addWall(24, 4.4, 0.4, 0, 2.2, -26);
+addWall(0.4, 4.4, 46, -12, 2.2, -3);
+addWall(0.4, 4.4, 46, 12, 2.2, -3);
 
-// Partition Walls with Doorway Openings (Center X: -1.6 to +1.6)
 function addPartitionWithDoor(zPos, mat = wallMat) {
   addWall(10.4, 4.4, 0.35, -6.8, 2.2, zPos, mat, true);
   addWall(10.4, 4.4, 0.35, 6.8, 2.2, zPos, mat, true);
-  addWall(3.2, 1.4, 0.35, 0, 3.7, zPos, mat, false); // Header above door
+  addWall(3.2, 1.4, 0.35, 0, 3.7, zPos, mat, false);
 }
 
-addPartitionWithDoor(10);   // Between Zone 1 (QA) & Zone 2 (Airlock)
-addPartitionWithDoor(2);    // Between Zone 2 (Airlock) & Zone 3 (Grade B Corridor)
-addPartitionWithDoor(-6, glassWallMat); // Between Zone 3 & Zone 4 (Grade A/B Filling)
-addPartitionWithDoor(-16);  // Between Zone 4 & Zone 5 (QC Isolator Lab)
+addPartitionWithDoor(10);
+addPartitionWithDoor(2);
+addPartitionWithDoor(-6, glassWallMat);
+addPartitionWithDoor(-16);
 
-// Interactive Sliding Airlock Doors
 const doors = [];
 function createSlidingDoor(zPos, name) {
   const doorMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.25 });
@@ -311,12 +481,11 @@ createSlidingDoor(2, 'Airlock Exit Door (Grade B)');
 createSlidingDoor(-6, 'Grade A/B Filling Suite Door');
 createSlidingDoor(-16, 'QC & Isolator Lab Door');
 
-// Grade A RABS Canopy over Filling Line
 const rabsHood = new THREE.Mesh(new THREE.BoxGeometry(11, 2.6, 4.5), glassWallMat);
 rabsHood.position.set(0, 1.8, -11);
 scene.add(rabsHood);
 
-// --- 4. HELPER: CANVAS TEXTURE FOR INTERACTIVE MAGNEHELIC GAUGES ---
+// --- 4. CANVAS TEXTURE FOR INTERACTIVE MAGNEHELIC GAUGES ---
 function createGaugeTexture(title, reading, isAlert) {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
@@ -333,7 +502,6 @@ function createGaugeTexture(title, reading, isAlert) {
   ctx.textAlign = 'center';
   ctx.fillText('MAGNEHELIC ΔP', 128, 48);
 
-  // Dial circle
   ctx.beginPath();
   ctx.arc(128, 130, 56, 0, Math.PI * 2);
   ctx.strokeStyle = isAlert ? '#ef4444' : '#22c55e';
@@ -418,7 +586,10 @@ const tabletModal = document.getElementById('tabletModal');
 const summaryModal = document.getElementById('summaryModal');
 const hoverPrompt = document.getElementById('hoverPrompt');
 
-document.getElementById('startBtn').addEventListener('click', () => controls.lock());
+document.getElementById('startBtn').addEventListener('click', () => {
+  sfx.init();
+  controls.lock();
+});
 controls.addEventListener('lock', () => { blocker.style.display = 'none'; });
 controls.addEventListener('unlock', () => {
   if (tabletModal.classList.contains('hidden') && summaryModal.classList.contains('hidden')) {
@@ -432,13 +603,18 @@ document.addEventListener('keydown', (e) => {
   if (e.code === 'KeyF') {
     smokeEnabled = !smokeEnabled;
     smokeParticles.visible = smokeEnabled;
+    sfx.playSmokeToggle(smokeEnabled);
     document.getElementById('smokeStatus').textContent = smokeEnabled ? 'ACTIVE (Turbulence!)' : 'OFF';
   }
+  if (e.code === 'KeyM') {
+    const isOn = sfx.toggleMute();
+    document.getElementById('audioStatus').textContent = isOn ? 'ON' : 'MUTED';
+  }
   if (e.code === 'KeyE') {
-    // Toggle nearest sliding door
     for (const d of doors) {
       if (camera.position.distanceTo(new THREE.Vector3(0, 1.7, d.z)) < 4.2) {
         d.isOpen = !d.isOpen;
+        sfx.playDoorSound(d.isOpen);
       }
     }
   }
@@ -456,6 +632,7 @@ let activeFinding = null;
 document.addEventListener('mousedown', () => {
   if (!controls.isLocked || !hoveredFinding) return;
   activeFinding = hoveredFinding;
+  sfx.playTabletOpen();
   controls.unlock();
   openTablet(activeFinding);
 });
@@ -475,6 +652,7 @@ document.querySelectorAll('.sev-btn').forEach((btn) => {
     const chosen = btn.dataset.sev;
     const isCorrect = chosen === activeFinding.severity;
     citedState.set(activeFinding.id, { chosen, isCorrect });
+    sfx.playResult(isCorrect);
 
     const fb = document.getElementById('feedbackBox');
     fb.className = `feedback ${isCorrect ? 'correct' : 'wrong'}`;
@@ -616,6 +794,9 @@ function updateZoneHud(z) {
 
 // --- 10. MAIN GAME LOOP ---
 const clock = new THREE.Clock();
+let stepAccumulator = 0;
+let alarmAccumulator = 0;
+
 function animate() {
   requestAnimationFrame(animate);
   const dt = clock.getDelta();
@@ -627,29 +808,47 @@ function animate() {
     d.mesh.position.x = THREE.MathUtils.lerp(d.mesh.position.x, targetX, dt * 6);
   });
 
-  // First-person movement with wall & closed-door collision
+  // First-person movement with wall & closed-door collision + boot footsteps
   if (controls.isLocked) {
     const prevX = camera.position.x;
     const prevZ = camera.position.z;
     const speed = 6.5 * dt;
+    let moving = false;
 
-    if (keys['KeyW']) controls.moveForward(speed);
-    if (keys['KeyS']) controls.moveForward(-speed);
-    if (keys['KeyA']) controls.moveRight(-speed);
-    if (keys['KeyD']) controls.moveRight(speed);
+    if (keys['KeyW']) { controls.moveForward(speed); moving = true; }
+    if (keys['KeyS']) { controls.moveForward(-speed); moving = true; }
+    if (keys['KeyA']) { controls.moveRight(-speed); moving = true; }
+    if (keys['KeyD']) { controls.moveRight(speed); moving = true; }
 
     if (checkCollision(camera.position.x, prevZ)) camera.position.x = prevX;
     if (checkCollision(camera.position.x, camera.position.z)) camera.position.z = prevZ;
 
+    if (moving) {
+      stepAccumulator += dt;
+      if (stepAccumulator > 0.42) {
+        sfx.playFootstep();
+        stepAccumulator = 0;
+      }
+    }
+
+    // Trigger subtle low-pressure alarm beep when standing near the 6 Pa gauge in Zone 2
+    if (camera.position.distanceTo(new THREE.Vector3(-3.2, 1.7, 9.6)) < 4.5) {
+      alarmAccumulator += dt;
+      if (alarmAccumulator > 1.4) {
+        sfx.playAlarmPulse();
+        alarmAccumulator = 0;
+      }
+    }
+
     updateZoneHud(camera.position.z);
   }
 
-  // Animate cleanroom operator reaching over open vials (First-Air violation)
+  // Animate cleanroom operator reaching over open vials
   if (operatorArm) {
     operatorArm.rotation.x = Math.sin(elapsed * 3.5) * 0.65 - 0.5;
   }
 
-  // Animate turbulent smoke particles in Grade A filling suite
+  // Animate turbulent smoke particles
   if (smokeEnabled) {
     const pos = smokeGeo.attributes.position.array;
     for (let i = 0; i < smokeCount; i++) {

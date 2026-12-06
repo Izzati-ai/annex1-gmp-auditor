@@ -6,7 +6,7 @@ body { overflow: hidden; background: #0d131a; color: #f1f5f9; }
   display: flex; align-items: center; justify-content: center; z-index: 50;
 }
 #instructions {
-  text-align: center; max-width: 600px; padding: 36px;
+  text-align: center; max-width: 620px; padding: 36px;
   background: #162231; border: 2px solid #38bdf8; border-radius: 14px;
 }
 #instructions h1 { color: #38bdf8; letter-spacing: 1px; margin-bottom: 8px; }
@@ -23,11 +23,11 @@ body { overflow: hidden; background: #0d131a; color: #f1f5f9; }
 
 #hud {
   position: fixed; top: 16px; left: 16px; right: 16px;
-  display: flex; justify-content: space-between; gap: 10px; pointer-events: none; z-index: 10;
+  display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; pointer-events: none; z-index: 10;
 }
 .hud-pill {
   background: rgba(15, 23, 42, 0.88); border: 1px solid #38bdf8;
-  padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 0.88rem;
+  padding: 8px 14px; border-radius: 999px; font-weight: 600; font-size: 0.85rem;
 }
 
 #crosshair {

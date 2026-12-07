@@ -1,13 +1,12 @@
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 
-// --- 0. PROCEDURAL WEB AUDIO ENGINE (ZERO EXTERNAL AUDIO FILES NEEDED) ---
+// --- 0. PROCEDURAL WEB AUDIO ENGINE ---
 class CleanroomAudioEngine {
   constructor() {
     this.ctx = null;
     this.muted = false;
     this.hvacGain = null;
-    this.stepTimer = 0;
   }
 
   init() {
@@ -28,14 +27,11 @@ class CleanroomAudioEngine {
     return !this.muted;
   }
 
-  // Continuous HEPA Laminar Airflow Hum
   startHVACAmbience() {
     const bufferSize = this.ctx.sampleRate * 2;
     const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
     const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = Math.random() * 2 - 1;
-    }
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
 
     const noise = this.ctx.createBufferSource();
     noise.buffer = buffer;
@@ -43,7 +39,7 @@ class CleanroomAudioEngine {
 
     const filter = this.ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.value = 180; // Deep cleanroom air handling rumble
+    filter.frequency.value = 180;
 
     this.hvacGain = this.ctx.createGain();
     this.hvacGain.gain.value = this.muted ? 0 : 0.045;
@@ -54,28 +50,22 @@ class CleanroomAudioEngine {
     noise.start();
   }
 
-  // Pneumatic Airlock Sliding Door Sound
   playDoorSound(opening) {
     if (!this.ctx || this.muted) return;
     const now = this.ctx.currentTime;
-
-    // Pneumatic hiss
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(opening ? 140 : 210, now);
     osc.frequency.exponentialRampToValueAtTime(opening ? 240 : 110, now + 0.35);
-
     gain.gain.setValueAtTime(0.08, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-
     osc.connect(gain);
     gain.connect(this.ctx.destination);
     osc.start(now);
     osc.stop(now + 0.38);
   }
 
-  // Smoke Wand Pressurized Mist Hiss
   playSmokeToggle(active) {
     if (!this.ctx || this.muted) return;
     const now = this.ctx.currentTime;
@@ -92,7 +82,6 @@ class CleanroomAudioEngine {
     osc.stop(now + 0.16);
   }
 
-  // Inspector Tablet Open Beep
   playTabletOpen() {
     if (!this.ctx || this.muted) return;
     const now = this.ctx.currentTime;
@@ -109,7 +98,6 @@ class CleanroomAudioEngine {
     osc.stop(now + 0.18);
   }
 
-  // Classification Feedback Chime / Buzz
   playResult(isCorrect) {
     if (!this.ctx || this.muted) return;
     const now = this.ctx.currentTime;
@@ -117,9 +105,9 @@ class CleanroomAudioEngine {
     const gain = this.ctx.createGain();
     if (isCorrect) {
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(523.25, now);      // C5
-      osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
-      osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.1);
+      osc.frequency.setValueAtTime(783.99, now + 0.2);
       gain.gain.setValueAtTime(0.1, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
       osc.connect(gain);
@@ -139,7 +127,6 @@ class CleanroomAudioEngine {
     }
   }
 
-  // Cleanroom Boot Footsteps
   playFootstep() {
     if (!this.ctx || this.muted) return;
     const now = this.ctx.currentTime;
@@ -156,7 +143,6 @@ class CleanroomAudioEngine {
     osc.stop(now + 0.08);
   }
 
-  // Low-Pressure Magnehelic Alarm Pulse when near 6 Pa gauge
   playAlarmPulse() {
     if (!this.ctx || this.muted) return;
     const now = this.ctx.currentTime;
@@ -175,9 +161,8 @@ class CleanroomAudioEngine {
 
 const sfx = new CleanroomAudioEngine();
 
-// --- 1. PIC/S ANNEX 1 (2022) DEFICIENCY DATABASE (ALL 9 SECTIONS + 7 PRIORITY) ---
+// --- 1. PIC/S ANNEX 1 (2022) DEFICIENCY DATABASE ---
 const FINDINGS = [
-  // ZONE 1: QA WAR ROOM & VAULT (z: 10 to 20)
   {
     id: 'CCS_01',
     room: 'Zone 1: QA War Room',
@@ -217,8 +202,6 @@ const FINDINGS = [
     color: 0xeab308,
     label: 'QA & SCADA Data Terminal'
   },
-
-  // ZONE 2: GOWNING AIRLOCK (Grade D -> Grade B, z: 2 to 10)
   {
     id: 'PREM_01',
     room: 'Zone 2: Gowning Airlock',
@@ -247,8 +230,6 @@ const FINDINGS = [
     color: 0xf97316,
     label: 'Gowning Bench & Interlock Box'
   },
-
-  // ZONE 3: GRADE B UTILITY & AUTOCLAVE CORRIDOR (z: -6 to 2)
   {
     id: 'PREM_03',
     room: 'Zone 3: Grade B Corridor',
@@ -288,8 +269,6 @@ const FINDINGS = [
     color: 0x6366f1,
     label: 'Autoclave Steriliser Unit'
   },
-
-  // ZONE 4: GRADE A/B ASEPTIC FILLING SUITE (z: -16 to -6)
   {
     id: 'PREM_04',
     room: 'Zone 4: Grade A/B Filling Suite',
@@ -358,8 +337,6 @@ const FINDINGS = [
     color: 0xec4899,
     label: 'Lyophiliser & Capping Line'
   },
-
-  // ZONE 5: QC MICROBIOLOGY & ISOLATOR LAB (z: -26 to -16)
   {
     id: 'EQUIP_01',
     room: 'Zone 5: QC & Sterility Isolator Lab',
@@ -395,9 +372,11 @@ scene.fog = new THREE.Fog(0xcbd5e1, 16, 48);
 
 const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 100);
 camera.position.set(0, 1.7, 17.5);
+camera.rotation.order = 'YXZ'; // Important for smooth mobile yaw + pitch rotation
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 document.body.appendChild(renderer.domElement);
 
@@ -408,7 +387,7 @@ dirLight.position.set(10, 20, 12);
 dirLight.castShadow = true;
 scene.add(dirLight);
 
-// --- 3. MULTI-ROOM CLEANROOM ARCHITECTURE & SLIDING AIRLOCK DOORS ---
+// --- 3. CLEANROOM ARCHITECTURE & DOORS ---
 const floor = new THREE.Mesh(
   new THREE.BoxGeometry(24, 0.2, 46),
   new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.3 })
@@ -464,28 +443,21 @@ function createSlidingDoor(zPos, name) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(3.1, 2.95, 0.18), doorMat);
   mesh.position.set(0, 1.5, zPos);
   scene.add(mesh);
-  const doorObj = {
-    name,
-    mesh,
-    closedX: 0,
-    openX: -2.9,
-    isOpen: false,
-    z: zPos
-  };
+  const doorObj = { name, mesh, closedX: 0, openX: -2.9, isOpen: false, z: zPos };
   doors.push(doorObj);
   return doorObj;
 }
 
-createSlidingDoor(10, 'Airlock Entry Door (Grade D)');
-createSlidingDoor(2, 'Airlock Exit Door (Grade B)');
-createSlidingDoor(-6, 'Grade A/B Filling Suite Door');
-createSlidingDoor(-16, 'QC & Isolator Lab Door');
+createSlidingDoor(10, 'Airlock Entry Door');
+createSlidingDoor(2, 'Airlock Exit Door');
+createSlidingDoor(-6, 'Filling Suite Door');
+createSlidingDoor(-16, 'QC Isolator Door');
 
 const rabsHood = new THREE.Mesh(new THREE.BoxGeometry(11, 2.6, 4.5), glassWallMat);
 rabsHood.position.set(0, 1.8, -11);
 scene.add(rabsHood);
 
-// --- 4. CANVAS TEXTURE FOR INTERACTIVE MAGNEHELIC GAUGES ---
+// --- 4. MAGNEHELIC GAUGES & PROPS ---
 function createGaugeTexture(title, reading, isAlert) {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
@@ -518,7 +490,6 @@ function createGaugeTexture(title, reading, isAlert) {
   return new THREE.CanvasTexture(canvas);
 }
 
-// --- 5. SPAWN INTERACTIVE PROPS, GAUGES & OPERATOR ---
 const inspectableMeshes = [];
 const citedState = new Map();
 let operatorArm = null;
@@ -561,7 +532,7 @@ FINDINGS.forEach((item) => {
   }
 });
 
-// --- 6. SMOKE STUDY PARTICLE SYSTEM (Toggle with F) ---
+// --- 5. SMOKE STUDY PARTICLE SYSTEM ---
 let smokeEnabled = false;
 const smokeCount = 280;
 const smokeGeo = new THREE.BufferGeometry();
@@ -579,49 +550,163 @@ const smokeParticles = new THREE.Points(
 smokeParticles.visible = false;
 scene.add(smokeParticles);
 
-// --- 7. CONTROLS, COLLISIONS, DOORS & UI ---
+// --- 6. HYBRID DESKTOP + MOBILE TOUCH CONTROLS ---
+const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+if (isTouchDevice) {
+  document.body.classList.add('touch-mode');
+}
+
 const controls = new PointerLockControls(camera, document.body);
 const blocker = document.getElementById('blocker');
 const tabletModal = document.getElementById('tabletModal');
 const summaryModal = document.getElementById('summaryModal');
 const hoverPrompt = document.getElementById('hoverPrompt');
 
-document.getElementById('startBtn').addEventListener('click', () => {
+let gameActive = false;
+
+function enterGame() {
   sfx.init();
-  controls.lock();
-});
-controls.addEventListener('lock', () => { blocker.style.display = 'none'; });
+  blocker.style.display = 'none';
+  gameActive = true;
+  if (!isTouchDevice) {
+    controls.lock();
+  }
+}
+
+document.getElementById('startBtn').addEventListener('click', enterGame);
+controls.addEventListener('lock', () => { blocker.style.display = 'none'; gameActive = true; });
 controls.addEventListener('unlock', () => {
-  if (tabletModal.classList.contains('hidden') && summaryModal.classList.contains('hidden')) {
+  if (!isTouchDevice && tabletModal.classList.contains('hidden') && summaryModal.classList.contains('hidden')) {
     blocker.style.display = 'flex';
+    gameActive = false;
+  }
+});
+
+// Virtual Joystick & Touch Look State
+let joyVec = { x: 0, y: 0 };
+let joyTouchId = null;
+const joystickZone = document.getElementById('joystickZone');
+const joystickStick = document.getElementById('joystickStick');
+
+joystickZone.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  const t = e.changedTouches[0];
+  joyTouchId = t.identifier;
+  updateJoystick(t);
+}, { passive: false });
+
+joystickZone.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+  for (const t of e.changedTouches) {
+    if (t.identifier === joyTouchId) updateJoystick(t);
+  }
+}, { passive: false });
+
+function resetJoystick() {
+  joyTouchId = null;
+  joyVec = { x: 0, y: 0 };
+  joystickStick.style.transform = 'translate(0px, 0px)';
+}
+joystickZone.addEventListener('touchend', resetJoystick);
+joystickZone.addEventListener('touchcancel', resetJoystick);
+
+function updateJoystick(touch) {
+  const rect = joystickZone.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const maxR = 40;
+  let dx = touch.clientX - cx;
+  let dy = touch.clientY - cy;
+  const dist = Math.hypot(dx, dy);
+  if (dist > maxR) {
+    dx = (dx / dist) * maxR;
+    dy = (dy / dist) * maxR;
+  }
+  joystickStick.style.transform = `translate(${dx}px, ${dy}px)`;
+  joyVec.x = dx / maxR;
+  joyVec.y = dy / maxR;
+}
+
+// Right-Side Touch Drag for Camera Look
+let lookTouchId = null;
+let lastLookX = 0;
+let lastLookY = 0;
+let yaw = 0;
+let pitch = 0;
+const lookZone = document.getElementById('lookZone');
+
+lookZone.addEventListener('touchstart', (e) => {
+  if (lookTouchId !== null) return;
+  const t = e.changedTouches[0];
+  lookTouchId = t.identifier;
+  lastLookX = t.clientX;
+  lastLookY = t.clientY;
+}, { passive: true });
+
+lookZone.addEventListener('touchmove', (e) => {
+  for (const t of e.changedTouches) {
+    if (t.identifier === lookTouchId) {
+      const dx = t.clientX - lastLookX;
+      const dy = t.clientY - lastLookY;
+      lastLookX = t.clientX;
+      lastLookY = t.clientY;
+      yaw -= dx * 0.0055;
+      pitch = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, pitch - dy * 0.0055));
+      camera.rotation.y = yaw;
+      camera.rotation.x = pitch;
+    }
+  }
+}, { passive: true });
+
+lookZone.addEventListener('touchend', (e) => {
+  for (const t of e.changedTouches) {
+    if (t.identifier === lookTouchId) lookTouchId = null;
+  }
+});
+
+// Shared Action Triggers (Keyboard + Mobile Buttons)
+function toggleSmoke() {
+  smokeEnabled = !smokeEnabled;
+  smokeParticles.visible = smokeEnabled;
+  sfx.playSmokeToggle(smokeEnabled);
+  document.getElementById('smokeStatus').textContent = smokeEnabled ? 'ACTIVE' : 'OFF';
+  document.getElementById('btnSmoke').classList.toggle('active', smokeEnabled);
+}
+
+function toggleAudio() {
+  const isOn = sfx.toggleMute();
+  document.getElementById('audioStatus').textContent = isOn ? 'ON' : 'MUTED';
+  document.getElementById('btnMute').textContent = isOn ? 'AUDIO' : 'MUTED';
+}
+
+function toggleNearestDoor() {
+  for (const d of doors) {
+    if (camera.position.distanceTo(new THREE.Vector3(0, 1.7, d.z)) < 4.5) {
+      d.isOpen = !d.isOpen;
+      sfx.playDoorSound(d.isOpen);
+    }
+  }
+}
+
+document.getElementById('btnSmoke').addEventListener('click', toggleSmoke);
+document.getElementById('btnMute').addEventListener('click', toggleAudio);
+document.getElementById('btnDoor').addEventListener('click', toggleNearestDoor);
+document.getElementById('btnReport').addEventListener('click', openSummary);
+document.getElementById('btnInspect').addEventListener('click', () => {
+  if (hoveredFinding) {
+    activeFinding = hoveredFinding;
+    sfx.playTabletOpen();
+    openTablet(activeFinding);
   }
 });
 
 const keys = {};
 document.addEventListener('keydown', (e) => {
   keys[e.code] = true;
-  if (e.code === 'KeyF') {
-    smokeEnabled = !smokeEnabled;
-    smokeParticles.visible = smokeEnabled;
-    sfx.playSmokeToggle(smokeEnabled);
-    document.getElementById('smokeStatus').textContent = smokeEnabled ? 'ACTIVE (Turbulence!)' : 'OFF';
-  }
-  if (e.code === 'KeyM') {
-    const isOn = sfx.toggleMute();
-    document.getElementById('audioStatus').textContent = isOn ? 'ON' : 'MUTED';
-  }
-  if (e.code === 'KeyE') {
-    for (const d of doors) {
-      if (camera.position.distanceTo(new THREE.Vector3(0, 1.7, d.z)) < 4.2) {
-        d.isOpen = !d.isOpen;
-        sfx.playDoorSound(d.isOpen);
-      }
-    }
-  }
-  if (e.code === 'Tab') {
-    e.preventDefault();
-    openSummary();
-  }
+  if (e.code === 'KeyF') toggleSmoke();
+  if (e.code === 'KeyM') toggleAudio();
+  if (e.code === 'KeyE') toggleNearestDoor();
+  if (e.code === 'Tab') { e.preventDefault(); openSummary(); }
 });
 document.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
@@ -630,7 +715,7 @@ let hoveredFinding = null;
 let activeFinding = null;
 
 document.addEventListener('mousedown', () => {
-  if (!controls.isLocked || !hoveredFinding) return;
+  if (isTouchDevice || !controls.isLocked || !hoveredFinding) return;
   activeFinding = hoveredFinding;
   sfx.playTabletOpen();
   controls.unlock();
@@ -638,6 +723,7 @@ document.addEventListener('mousedown', () => {
 });
 
 function openTablet(item) {
+  gameActive = false;
   document.getElementById('findingSection').textContent = `${item.room} | ${item.section}`;
   document.getElementById('fdaTag').textContent = `FDA: ${item.fda}`;
   document.getElementById('findingTitle').textContent = `${item.label} — ${item.title}`;
@@ -670,16 +756,19 @@ document.querySelectorAll('.sev-btn').forEach((btn) => {
 
 document.getElementById('closeTabletBtn').addEventListener('click', () => {
   tabletModal.classList.add('hidden');
-  controls.lock();
+  gameActive = true;
+  if (!isTouchDevice) controls.lock();
 });
 
 document.getElementById('resumeFromSummaryBtn').addEventListener('click', () => {
   summaryModal.classList.add('hidden');
-  controls.lock();
+  gameActive = true;
+  if (!isTouchDevice) controls.lock();
 });
 
 function openSummary() {
-  controls.unlock();
+  gameActive = false;
+  if (!isTouchDevice) controls.unlock();
   tabletModal.classList.add('hidden');
   let exact = 0;
   const missed = [];
@@ -689,8 +778,8 @@ function openSummary() {
     if (!rec && f.priority) missed.push(`${f.room} — ${f.title}`);
   });
   document.getElementById('summaryStats').innerHTML = `
-    <p style="margin:10px 0;"><b>Deficiencies Cited:</b> ${citedState.size} / ${FINDINGS.length}</p>
-    <p style="margin-bottom:10px;"><b>Exact Severity Classifications:</b> ${exact} / ${FINDINGS.length}</p>
+    <p style="margin:8px 0;"><b>Deficiencies Cited:</b> ${citedState.size} / ${FINDINGS.length}</p>
+    <p style="margin-bottom:8px;"><b>Exact Severity Classifications:</b> ${exact} / ${FINDINGS.length}</p>
   `;
   const list = document.getElementById('missedList');
   list.innerHTML = missed.length
@@ -699,7 +788,7 @@ function openSummary() {
   summaryModal.classList.remove('hidden');
 }
 
-// --- 8. DOWNLOADABLE OFFICIAL PIC/S ANNEX 1 INSPECTION REPORT ---
+// --- 7. DOWNLOADABLE OFFICIAL AUDIT REPORT ---
 document.getElementById('downloadReportBtn').addEventListener('click', () => {
   const dateStr = new Date().toISOString().split('T')[0];
   let rowsHtml = '';
@@ -719,7 +808,7 @@ document.getElementById('downloadReportBtn').addEventListener('click', () => {
   const reportHtml = `<!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>PIC/S Annex 1 GMP Inspection Report - ${dateStr}</title>
 <style>
-  body { font-family: Arial, sans-serif; margin: 36px; color: #1e293b; }
+  body { font-family: Arial, sans-serif; margin: 28px; color: #1e293b; }
   h1 { color: #0f172a; border-bottom: 3px solid #0284c7; padding-bottom: 8px; }
   .meta { background: #f1f5f9; padding: 14px; border-radius: 6px; margin: 16px 0; }
   table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 13px; }
@@ -737,7 +826,6 @@ document.getElementById('downloadReportBtn').addEventListener('click', () => {
     <thead><tr><th>#</th><th>Zone &amp; Section</th><th>Observation &amp; Objective Evidence</th><th>Annex 1 Rating</th><th>FDA Overlap</th><th>Auditor Result</th></tr></thead>
     <tbody>${rowsHtml}</tbody>
   </table>
-  <p style="margin-top:18px;font-size:12px;color:#64748b;">★ Indicates Inspector Priority View finding commonly driving Critical/Major regulatory classification.</p>
 </body></html>`;
 
   const blob = new Blob([reportHtml], { type: 'text/html' });
@@ -754,10 +842,7 @@ document.getElementById('downloadJsonBtn').addEventListener('click', () => {
     timestamp: new Date().toISOString(),
     citedCount: citedState.size,
     totalFindings: FINDINGS.length,
-    findings: FINDINGS.map((f) => ({
-      ...f,
-      auditorEntry: citedState.get(f.id) || null
-    }))
+    findings: FINDINGS.map((f) => ({ ...f, auditorEntry: citedState.get(f.id) || null }))
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -768,31 +853,27 @@ document.getElementById('downloadJsonBtn').addEventListener('click', () => {
   URL.revokeObjectURL(url);
 });
 
-// --- 9. COLLISION & ROOM DETECTION HELPERS ---
+// --- 8. COLLISION & ROOM DETECTION ---
 function checkCollision(nextX, nextZ) {
   for (const w of wallColliders) {
-    if (nextX > w.minX && nextX < w.maxX && nextZ > w.minZ && nextZ < w.maxZ) {
-      return true;
-    }
+    if (nextX > w.minX && nextX < w.maxX && nextZ > w.minZ && nextZ < w.maxZ) return true;
   }
   for (const d of doors) {
-    if (!d.isOpen && Math.abs(nextX) < 1.65 && Math.abs(nextZ - d.z) < 0.45) {
-      return true;
-    }
+    if (!d.isOpen && Math.abs(nextX) < 1.65 && Math.abs(nextZ - d.z) < 0.45) return true;
   }
   return false;
 }
 
 function updateZoneHud(z) {
   const label = document.getElementById('zoneLabel');
-  if (z > 10) label.textContent = 'Zone 1: QA War Room & Vault';
-  else if (z > 2) label.textContent = 'Zone 2: Gowning Airlock (Grade D → B)';
-  else if (z > -6) label.textContent = 'Zone 3: Grade B Utility & Autoclave Corridor';
-  else if (z > -16) label.textContent = 'Zone 4: Grade A/B Aseptic Filling Suite';
-  else label.textContent = 'Zone 5: QC Microbiology & Sterility Isolator Lab';
+  if (z > 10) label.textContent = 'Zone 1: QA War Room';
+  else if (z > 2) label.textContent = 'Zone 2: Gowning Airlock';
+  else if (z > -6) label.textContent = 'Zone 3: Grade B Corridor';
+  else if (z > -16) label.textContent = 'Zone 4: Grade A/B Filling';
+  else label.textContent = 'Zone 5: QC Isolator Lab';
 }
 
-// --- 10. MAIN GAME LOOP ---
+// --- 9. MAIN GAME LOOP ---
 const clock = new THREE.Clock();
 let stepAccumulator = 0;
 let alarmAccumulator = 0;
@@ -802,23 +883,35 @@ function animate() {
   const dt = clock.getDelta();
   const elapsed = clock.getElapsedTime();
 
-  // Animate sliding airlock doors
   doors.forEach((d) => {
     const targetX = d.isOpen ? d.openX : d.closedX;
     d.mesh.position.x = THREE.MathUtils.lerp(d.mesh.position.x, targetX, dt * 6);
   });
 
-  // First-person movement with wall & closed-door collision + boot footsteps
-  if (controls.isLocked) {
+  if (gameActive) {
     const prevX = camera.position.x;
     const prevZ = camera.position.z;
-    const speed = 6.5 * dt;
+    const speed = 6.2 * dt;
     let moving = false;
 
+    // Desktop keyboard movement
     if (keys['KeyW']) { controls.moveForward(speed); moving = true; }
     if (keys['KeyS']) { controls.moveForward(-speed); moving = true; }
     if (keys['KeyA']) { controls.moveRight(-speed); moving = true; }
     if (keys['KeyD']) { controls.moveRight(speed); moving = true; }
+
+    // Mobile virtual joystick movement
+    if (Math.abs(joyVec.x) > 0.08 || Math.abs(joyVec.y) > 0.08) {
+      const forward = new THREE.Vector3();
+      camera.getWorldDirection(forward);
+      forward.y = 0;
+      forward.normalize();
+      const right = new THREE.Vector3().crossVectors(forward, camera.up).normalize();
+
+      camera.position.addScaledVector(forward, -joyVec.y * speed);
+      camera.position.addScaledVector(right, joyVec.x * speed);
+      moving = true;
+    }
 
     if (checkCollision(camera.position.x, prevZ)) camera.position.x = prevX;
     if (checkCollision(camera.position.x, camera.position.z)) camera.position.z = prevZ;
@@ -831,7 +924,6 @@ function animate() {
       }
     }
 
-    // Trigger subtle low-pressure alarm beep when standing near the 6 Pa gauge in Zone 2
     if (camera.position.distanceTo(new THREE.Vector3(-3.2, 1.7, 9.6)) < 4.5) {
       alarmAccumulator += dt;
       if (alarmAccumulator > 1.4) {
@@ -843,12 +935,10 @@ function animate() {
     updateZoneHud(camera.position.z);
   }
 
-  // Animate cleanroom operator reaching over open vials
   if (operatorArm) {
     operatorArm.rotation.x = Math.sin(elapsed * 3.5) * 0.65 - 0.5;
   }
 
-  // Animate turbulent smoke particles
   if (smokeEnabled) {
     const pos = smokeGeo.attributes.position.array;
     for (let i = 0; i < smokeCount; i++) {
@@ -859,28 +949,36 @@ function animate() {
     smokeGeo.attributes.position.needsUpdate = true;
   }
 
-  // Raycast for props, gauges, or nearby closed doors
   raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
   const hits = raycaster.intersectObjects(inspectableMeshes);
   let nearDoor = null;
   for (const d of doors) {
-    if (camera.position.distanceTo(new THREE.Vector3(0, 1.7, d.z)) < 3.6) {
+    if (camera.position.distanceTo(new THREE.Vector3(0, 1.7, d.z)) < 4.0) {
       nearDoor = d;
       break;
     }
   }
 
-  if (hits.length > 0 && hits[0].distance < 6.5) {
+  const btnInspect = document.getElementById('btnInspect');
+  const btnDoor = document.getElementById('btnDoor');
+
+  if (hits.length > 0 && hits[0].distance < 7.0) {
     hoveredFinding = hits[0].object.userData.finding;
-    hoverPrompt.textContent = `Click to Inspect: ${hoveredFinding.label}`;
+    hoverPrompt.textContent = `${hoveredFinding.label}`;
     hoverPrompt.classList.remove('hidden');
+    btnInspect.classList.remove('hidden');
+    btnDoor.classList.add('hidden');
   } else if (nearDoor) {
     hoveredFinding = null;
-    hoverPrompt.textContent = `Press [E] to ${nearDoor.isOpen ? 'Close' : 'Open'} ${nearDoor.name}`;
+    hoverPrompt.textContent = `${nearDoor.name} (${nearDoor.isOpen ? 'Open' : 'Closed'})`;
     hoverPrompt.classList.remove('hidden');
+    btnInspect.classList.add('hidden');
+    btnDoor.classList.remove('hidden');
   } else {
     hoveredFinding = null;
     hoverPrompt.classList.add('hidden');
+    btnInspect.classList.add('hidden');
+    btnDoor.classList.add('hidden');
   }
 
   renderer.render(scene, camera);

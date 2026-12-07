@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Annex 1: GMP Sterile Facility Inspector (Multi-Room 3D + Audio)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Annex 1: GMP Sterile Facility Inspector (3D Mobile + Desktop)</title>
   <link rel="stylesheet" href="style.css" />
   <script type="importmap">
     {
@@ -18,15 +18,10 @@
   <div id="blocker">
     <div id="instructions">
       <h1>ANNEX 1: GMP AUDITOR 3D</h1>
-      <p>Multi-Room PIC/S Annex 1 (2022) Sterile Facility Inspection Simulator</p>
+      <p>PIC/S Annex 1 (2022) Sterile Facility Inspection Simulator</p>
       <div class="controls-box">
-        <span><b>W A S D</b> Move</span>
-        <span><b>MOUSE</b> Look</span>
-        <span><b>E</b> Open / Close Airlock Doors</span>
-        <span><b>CLICK</b> Inspect Prop / Gauge</span>
-        <span><b>F</b> Smoke Wand</span>
-        <span><b>M</b> Mute / Unmute Audio</span>
-        <span><b>TAB</b> Exit Report & Export</span>
+        <span><b>Desktop:</b> WASD + Mouse + E (Door) + F (Smoke)</span>
+        <span><b>Mobile:</b> Left Thumb (Move) + Right Drag (Look) + Tap Buttons</span>
       </div>
       <button id="startBtn">ENTER STERILE FACILITY</button>
     </div>
@@ -34,15 +29,34 @@
 
   <!-- Top HUD -->
   <div id="hud">
-    <div class="hud-pill">Room: <span id="zoneLabel">Zone 1: QA War Room & Vault</span></div>
-    <div class="hud-pill">Findings Cited: <span id="scoreCount">0 / 14</span></div>
-    <div class="hud-pill">Smoke [F]: <span id="smokeStatus">OFF</span></div>
-    <div class="hud-pill">Audio [M]: <span id="audioStatus">ON</span></div>
+    <div class="hud-pill">Room: <span id="zoneLabel">Zone 1: QA War Room</span></div>
+    <div class="hud-pill">Cited: <span id="scoreCount">0 / 14</span></div>
+    <div class="hud-pill desktop-only">Smoke [F]: <span id="smokeStatus">OFF</span></div>
+    <div class="hud-pill desktop-only">Audio [M]: <span id="audioStatus">ON</span></div>
   </div>
 
   <!-- Crosshair & Prompt -->
   <div id="crosshair">+</div>
-  <div id="hoverPrompt" class="hidden">Click to Inspect</div>
+  <div id="hoverPrompt" class="hidden">Tap / Click to Inspect</div>
+
+  <!-- Touch & Quick Action Controls (Visible on Mobile / Touch Screens) -->
+  <div id="mobileControls">
+    <div id="joystickZone">
+      <div id="joystickBase">
+        <div id="joystickStick"></div>
+      </div>
+    </div>
+    <div id="lookZone"></div>
+    <div id="mobileActions">
+      <button id="btnInspect" class="act-btn inspect hidden">INSPECT</button>
+      <button id="btnDoor" class="act-btn door hidden">DOOR [E]</button>
+      <div class="mini-row">
+        <button id="btnSmoke" class="act-btn mini">SMOKE</button>
+        <button id="btnMute" class="act-btn mini">AUDIO</button>
+        <button id="btnReport" class="act-btn mini">REPORT</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Inspector Tablet Modal -->
   <div id="tabletModal" class="modal hidden">
